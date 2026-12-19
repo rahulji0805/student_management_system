@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block heading %}My Attendance Overview{% endblock %}
+{% block content %}<div class="row"><div class="col-md-4"><div class="small-box {% if sm.percent < 75 %}bg-danger{% else %}bg-success{% endif %}"><div class="inner"><h3>{{ sm.percent }}%</h3><p>Overall ({{ sm.present }}/{{ sm.total }} lectures){% if sm.total and sm.percent < 75 %} &mdash; below 75%{% endif %}</p></div></div></div></div>
+<div class="row"><div class="col-md-5"><div class="card"><div class="card-header">Present vs Absent</div><div class="card-body"><canvas id="d"></canvas></div></div></div>
+<div class="col-md-7"><div class="card"><div class="card-header">Subject breakdown</div><div class="card-body"><canvas id="b"></canvas></div></div></div></div>
+<table class="table"><tr><th>Subject</th><th>Present</th><th>Absent</th><th>%</th></tr>{% for r in sm.rows %}<tr><td>{{ r.subject }}</td><td>{{ r.present }}</td><td>{{ r.absent }}</td><td>{{ r.percent }}%</td></tr>{% endfor %}</table>{% endblock %}
+{% block js %}{{ labels|json_script:"labels" }}{{ pres|json_script:"pres" }}{{ abs|json_script:"abs" }}<script>
+const J=id=>JSON.parse(document.getElementById(id).textContent);
+new Chart(d,{type:'doughnut',data:{labels:['Present','Absent'],datasets:[{data:[{{ sm.present }},{{ sm.absent }}],backgroundColor:['#28a745','#dc3545']}]}});
+new Chart(b,{type:'bar',data:{labels:J("labels"),datasets:[{label:'Present',data:J("pres"),backgroundColor:'#28a745'},{label:'Absent',data:J("abs"),backgroundColor:'#dc3545'}]},options:{scales:{x:{stacked:true},y:{stacked:true,ticks:{precision:0}}}}});
+</script>{% endblock %}

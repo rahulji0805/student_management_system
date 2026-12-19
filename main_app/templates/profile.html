@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block heading %}My Profile{% endblock %}
+{% block content %}<div class="card"><form method="post" enctype="multipart/form-data" class="card-body">{% csrf_token %}
+<p class="text-muted">{{ request.user.email }} &middot; {{ request.user.get_user_type_display }}</p>
+{% for f in form %}<div class="form-group"><label>{{ f.label }}</label>{{ f }}{% if f.help_text %}<small class="text-muted d-block">{{ f.help_text }}</small>{% endif %}
+{% for e in f.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}</div>{% endfor %}
+<button class="btn btn-success">Save</button></form></div>{% endblock %}

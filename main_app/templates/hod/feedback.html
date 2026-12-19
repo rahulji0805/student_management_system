@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block heading %}Student Feedback{% endblock %}
+{% block content %}{% for f in items %}<div class="card"><div class="card-body">
+<b>{{ f.student }}</b> <small class="text-muted">{{ f.created_at }}</small><p>{{ f.feedback }}</p>
+<div class="input-group"><input class="form-control" id="r{{ f.id }}" value="{{ f.reply }}" placeholder="Reply...">
+<div class="input-group-append"><button class="btn btn-primary" onclick="reply({{ f.id }})">{% if f.reply %}Update{% else %}Reply{% endif %}</button></div></div>
+<small class="text-success" id="s{{ f.id }}"></small></div></div>{% empty %}<p>No feedback yet.</p>{% endfor %}{% endblock %}
+{% block js %}<script>async function reply(id){const r=await post("{% url 'student_feedback_message' %}",{id,reply:document.getElementById('r'+id).value},true);document.getElementById('s'+id).textContent=r.ok?'Reply saved':'Error saving reply';}</script>{% endblock %}

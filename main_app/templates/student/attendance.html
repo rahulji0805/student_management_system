@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block heading %}Attendance Log{% endblock %}
+{% block content %}<form class="form-inline mb-3"><select name="subject" class="form-control mr-2"><option value="">All subjects</option>{% for s in subjects %}<option value="{{ s.id }}" {% if sid == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select><button class="btn btn-primary">Filter</button></form>
+<table class="table table-striped"><tr><th>Date</th><th>Subject</th><th>Status</th></tr>{% for r in reports %}<tr><td>{{ r.attendance.date }}</td><td>{{ r.attendance.subject.name }}</td>
+<td>{% if r.status %}<span class="badge badge-success">Present</span>{% else %}<span class="badge badge-danger">Absent</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="3">No records.</td></tr>{% endfor %}</table>{% endblock %}

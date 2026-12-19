@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block heading %}Staff Dashboard{% endblock %}
+{% block content %}<div class="row"><div class="col-md-4"><div class="small-box bg-info"><div class="inner"><h3>{{ subjects|length }}</h3><p>Assigned Subjects</p></div></div></div>
+<div class="col-md-4"><div class="small-box bg-success"><div class="inner"><h3>{{ n_att }}</h3><p>Lectures Recorded</p></div></div></div></div>
+<ul>{% for s in subjects %}<li>{{ s }}</li>{% endfor %}</ul>{% endblock %}

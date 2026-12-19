@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block heading %}Feedback{% endblock %}
+{% block content %}<div class="card"><form method="post" class="card-body">{% csrf_token %}{{ form.feedback }}<button class="btn btn-primary mt-2">Submit</button></form></div>
+{% for f in items %}<div class="card"><div class="card-body"><small class="text-muted">{{ f.created_at }}</small><p>{{ f.feedback }}</p>
+{% if f.reply %}<div class="alert alert-success mb-0"><b>Reply:</b> {{ f.reply }}</div>{% else %}<span class="badge badge-warning">Awaiting reply</span>{% endif %}</div></div>{% endfor %}{% endblock %}

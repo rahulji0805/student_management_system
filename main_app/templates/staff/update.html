@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block heading %}Update Attendance{% endblock %}
+{% block content %}<div class="card"><div class="card-body"><div class="form-row">
+<div class="col"><select id="subject" class="form-control">{% for s in subjects %}<option value="{{ s.id }}">{{ s }}</option>{% endfor %}</select></div>
+<div class="col"><select id="session" class="form-control">{% for s in sessions %}<option value="{{ s.id }}">{{ s }}</option>{% endfor %}</select></div>
+<div class="col"><button class="btn btn-primary" onclick="dates()">Fetch Dates</button></div></div>
+<select id="att" class="form-control mt-3" style="display:none" onchange="load()"></select>
+<div id="roster" class="mt-3"></div><button id="save" class="btn btn-success mt-2" style="display:none" onclick="save()">Update</button><div id="msg" class="mt-2"></div></div></div>{% endblock %}
+{% block js %}<script>
+async function dates(){const r=await post("{% url 'get_attendance_dates' %}",{subject:subject.value,session:session.value});const d=await r.json();
+att.innerHTML='<option value="">Select date</option>'+d.map(a=>`<option value="${a.id}">${esc(a.date)}</option>`).join('');att.style.display='';roster.innerHTML='';save.style.display='none';}
+async function load(){if(!att.value)return;const r=await post("{% url 'get_student_attendance' %}",{attendance:att.value});const d=await r.json();
+roster.innerHTML=d.map(s=>`<div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input st" id="s${s.id}" data-id="${s.id}" ${s.status?'checked':''}><label class="custom-control-label" for="s${s.id}">${esc(s.name)}</label></div>`).join('');save.style.display='';}
+async function save(){const students=[...document.querySelectorAll('.st')].map(e=>({id:+e.dataset.id,status:e.checked}));
+const r=await post("{% url 'update_attendance' %}",{attendance:att.value,students},true);const d=await r.json().catch(()=>({}));msg.innerHTML=`<div class="alert alert-${d.ok?'success':'danger'}">${d.ok?'Updated':esc(d.error||'Error')}</div>`;}
+</script>{% endblock %}

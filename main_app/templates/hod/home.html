@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block heading %}HOD Dashboard{% endblock %}
+{% block content %}<div class="row">
+<div class="col-md-3"><div class="small-box bg-info"><div class="inner"><h3>{{ students }}</h3><p>Total Students</p></div></div></div>
+<div class="col-md-3"><div class="small-box bg-success"><div class="inner"><h3>{{ staff }}</h3><p>Total Staff</p></div></div></div>
+<div class="col-md-3"><div class="small-box bg-warning"><div class="inner"><h3>{{ courses }}</h3><p>Total Courses</p></div></div></div>
+<div class="col-md-3"><div class="small-box bg-danger"><div class="inner"><h3>{{ subjects }}</h3><p>Total Subjects</p></div></div></div></div>
+<div class="card"><div class="card-header"><h3 class="card-title">Attendance sessions recorded per subject</h3></div><div class="card-body"><canvas id="c" height="90"></canvas></div></div><div class="card"><div class="card-header"><h3 class="card-title">Low attendance (below {{ threshold }}%)</h3></div><div class="card-body p-0"><table class="table table-sm mb-0"><tr><th>Student</th><th>Present / Total</th><th>%</th></tr>
+{% for d in defaulters %}<tr><td>{{ d.name }}</td><td>{{ d.present }} / {{ d.total }}</td><td><span class="badge badge-danger">{{ d.pct }}%</span></td></tr>{% empty %}<tr><td colspan="3" class="text-center text-muted">No students below the threshold</td></tr>{% endfor %}</table></div></div>{% endblock %}
+{% block js %}{{ labels|json_script:"labels" }}{{ counts|json_script:"counts" }}<script>const J=id=>JSON.parse(document.getElementById(id).textContent);new Chart(document.getElementById('c'),{type:'bar',data:{labels:J("labels"),datasets:[{label:'Lectures recorded',data:J("counts"),backgroundColor:'#17a2b8'}]},options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});</script>{% endblock %}

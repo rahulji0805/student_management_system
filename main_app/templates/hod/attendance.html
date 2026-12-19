@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block heading %}Attendance Records{% endblock %}
+{% block content %}<form class="form-inline mb-3"><select name="subject" class="form-control mr-2"><option value="">All subjects</option>
+{% for s in subjects %}<option value="{{ s.id }}" {% if sid == s.id|stringformat:"s" %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<input type="date" name="date" value="{{ date }}" class="form-control mr-2"><button class="btn btn-primary mr-2">Filter</button><a class="btn btn-outline-secondary" href="{% url 'export_attendance' %}?subject={{ sid }}&date={{ date }}"><i class="fas fa-download"></i> Export CSV</a></form>
+{% for r in records %}<div class="card"><div class="card-header"><b>{{ r.att.subject }}</b> &middot; {{ r.att.date }} &middot; Session {{ r.att.session }}</div>
+<div class="card-body"><span class="text-success">Present ({{ r.present|length }}):</span> {{ r.present|join:", " }}<br><span class="text-danger">Absent ({{ r.absent|length }}):</span> {{ r.absent|join:", " }}</div></div>
+{% empty %}<p>No records.</p>{% endfor %}{% endblock %}

@@ -1,0 +1,19 @@
+# Local production-like stack: docker compose up --build  ->  http://localhost:8000
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_DB: sms, POSTGRES_USER: sms, POSTGRES_PASSWORD: sms}
+    volumes: [pgdata:/var/lib/postgresql/data]
+  web:
+    build: .
+    ports: ["8000:8000"]
+    depends_on: [db]
+    environment:
+      DEBUG: "False"
+      SECRET_KEY: change-me-local-only-please-use-a-long-random-string-0123456789
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      CSRF_TRUSTED_ORIGINS: http://localhost:8000
+      SECURE_SSL_REDIRECT: "False"
+      DATABASE_URL: postgres://sms:sms@db:5432/sms
+    volumes: [media:/app/media]
+volumes: {pgdata: {}, media: {}}

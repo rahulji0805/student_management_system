@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block heading %}Manage {{ kind|title }}s{% endblock %}
+{% block content %}<a href="{% url 'add' kind %}" class="btn btn-primary mb-3"><i class="fas fa-plus"></i> Add {{ kind|title }}</a>
+<div class="card"><div class="card-body p-0"><table class="table table-striped"><thead><tr>{% for h in heads %}<th>{{ h }}</th>{% endfor %}<th>Actions</th></tr></thead><tbody>
+{% for pk,cells in rows %}<tr>{% for c in cells %}<td>{{ c|default_if_none:"-" }}</td>{% endfor %}
+<td><a class="btn btn-sm btn-info" href="{% url 'edit' kind pk %}">Edit</a>
+<form method="post" action="{% url 'delete' kind pk %}" class="d-inline" onsubmit="return confirm('Delete? This cascades to related records.')">{% csrf_token %}<button class="btn btn-sm btn-danger">Delete</button></form></td></tr>
+{% empty %}<tr><td colspan="9" class="text-center">Nothing here yet</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}
