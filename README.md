@@ -20,14 +20,26 @@ Run tests: `python manage.py test` (21 tests).
 All config is via environment variables (`.env.example`). Production needs: `DEBUG=False`, `SECRET_KEY`,
 `ALLOWED_HOSTS`, `DATABASE_URL` (Postgres).
 
-### Option A: Render (free tier, easiest)
-1. Push this folder to a GitHub repo (`db.sqlite3`, `media/`, `.env` are git-ignored).
-2. Render dashboard: **New > Blueprint** > pick the repo. `render.yaml` creates the web service and Postgres DB.
-3. When the first deploy is live, open the service **Shell** and create your admin:
-   `python manage.py createsuperuser` (email + password; it becomes the HOD automatically).
-4. Log in, then add courses, sessions, staff, subjects, and students from the HOD panel.
+### Option A: AWS EC2 (live deployment)
+The app runs on an AWS EC2 instance with Docker Compose: Postgres, Django (Gunicorn) and Caddy, which
+serves HTTPS with an automatic Let's Encrypt certificate.
+1. Launch an EC2 instance (Ubuntu). In its security group allow ports 22, 80 and 443.
+2. Point your domain's DNS A record at the instance's public IP (an Elastic IP keeps it fixed).
+3. On the instance, install Docker, then:
+   ```bash
+   git clone https://github.com/rahulji0805/student_management_system && cd student_management_system
+   cp .env.example .env        # set SECRET_KEY, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, DOMAIN, POSTGRES_PASSWORD
+   docker compose -f docker-compose.prod.yml up -d --build
+   docker compose -f docker-compose.prod.yml exec web python manage.py createsuperuser
+   ```
+4. Open `https://yourdomain.com` and log in as the HOD.
+To update after a push: `git pull && docker compose -f docker-compose.prod.yml up -d --build`.
 
-### Option B: Docker / any VPS
+### Option B: Render (free tier)
+1. Render dashboard: **New > Blueprint** > pick the repo. `render.yaml` creates the web service and Postgres DB.
+2. When the first deploy is live, open the service **Shell** and run `python manage.py createsuperuser`.
+
+### Option C: Docker locally
 ```bash
 docker compose up --build        # app + Postgres at http://localhost:8000
 docker compose exec web python manage.py createsuperuser

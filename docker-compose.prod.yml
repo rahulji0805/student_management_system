@@ -1,0 +1,38 @@
+# Production stack for AWS EC2: Postgres + Django (Gunicorn) + Caddy (HTTPS).
+#   cp .env.example .env   # fill in real values, incl. DOMAIN and POSTGRES_PASSWORD
+#   docker compose -f docker-compose.prod.yml up -d --build
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sms
+      POSTGRES_USER: sms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sms -d sms"]
+      interval: 5s
+      retries: 10
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://sms:${POSTGRES_PASSWORD}@db:5432/sms
+    depends_on:
+      db: {condition: service_healthy}
+    volumes: [media:/app/media]
+    expose: ["8000"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+volumes: {pgdata: {}, media: {}, caddy_data: {}, caddy_config: {}}

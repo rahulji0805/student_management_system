@@ -1,0 +1,6 @@
+# HTTPS reverse proxy for AWS EC2. Caddy gets and renews a free Let's Encrypt
+# certificate for $DOMAIN automatically (ports 80 and 443 must be open).
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy web:8000
+}
